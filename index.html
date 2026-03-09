@@ -9,48 +9,63 @@
 body{
 font-family:sans-serif;
 max-width:700px;
-margin:40px auto;
-line-height:1.8;
+margin:10px auto;
+padding:0 8px;
+line-height:2;
+font-size:28px;
 }
 
 h1{
 border-bottom:2px solid #ddd;
 padding-bottom:10px;
+font-size:42px;
+}
+
+h2{
+font-size:32px;
+margin-top:30px;
 }
 
 .card{
 border:1px solid #ddd;
-border-radius:10px;
-padding:12px;
-margin:12px 0;
+border-radius:12px;
+padding:16px;
+margin:14px 0;
 display:flex;
-justify-content:space-between;
 align-items:center;
+gap:12px;
 }
 
 .shop{
 font-weight:bold;
+font-size:32px;
+margin-left:6px;
+white-space:nowrap;
 }
 
 .links a{
 margin-right:10px;
 text-decoration:none;
 color:#d14;
+font-size:26px;
 }
 
 .add{
-margin-top:30px;
-padding-top:10px;
+margin-top:40px;
+padding-top:20px;
 border-top:1px solid #eee;
 }
 
-input{
-padding:6px;
-margin-right:5px;
+input,select{
+padding:14px;
+margin-right:6px;
+font-size:26px;
 }
 
 button{
-padding:6px 10px;
+padding:12px 16px;
+font-size:26px;
+margin-top:10px;
 }
 
 </style>
@@ -59,6 +74,8 @@ padding:6px 10px;
 <body>
 
 <h1>🍴新潟グルメリスト</h1>
+
+<button onclick="openMap()">🗺 全部の店をMAPで見る</button>
 
 <div id="list"></div>
 
@@ -69,6 +86,12 @@ padding:6px 10px;
 <input id="name" placeholder="店名">
 <input id="url" placeholder="食べログURL">
 
+<select id="area">
+<option>新潟駅</option>
+<option>村上</option>
+<option>その他</option>
+</select>
+
 <button onclick="addShop()">追加</button>
 
 </div>
@@ -76,13 +99,16 @@ padding:6px 10px;
 <script>
 
 let defaultShops=[
-{name:"喜ぐち",url:"https://tabelog.com/niigata/A1501/A150101/15002367/"},
-{name:"さい三郎",url:"https://tabelog.com/niigata/A1501/A150101/15005829/"},
-{name:"鈴木鮮魚",url:"https://tabelog.com/niigata/A1501/A150101/15011022/"},
-{name:"千年鮭井筒屋",url:"https://tabelog.com/niigata/A1505/A150504/15017616/"},
-{name:"百花園",url:"https://o-hyakkaen.com"},
-{name:"さわ山",url:"https://tabelog.com/niigata/A1501/A150101/15001969/"},
-{name:"須坂屋そば",url:"https://tabelog.com/niigata/A1501/A150101/15000031/"}
+
+{name:"喜ぐち",url:"https://tabelog.com/niigata/A1501/A150101/15002367/",area:"新潟駅"},
+{name:"さい三郎",url:"https://tabelog.com/niigata/A1501/A150101/15005829/",area:"新潟駅"},
+{name:"鈴木鮮魚",url:"https://tabelog.com/niigata/A1501/A150101/15011022/",area:"新潟駅"},
+{name:"須坂屋そば",url:"https://tabelog.com/niigata/A1501/A150101/15000031/",area:"新潟駅"},
+{name:"さわ山",url:"https://tabelog.com/niigata/A1501/A150101/15001969/",area:"新潟駅"},
+
+{name:"千年鮭井筒屋",url:"https://tabelog.com/niigata/A1505/A150504/15017616/",area:"村上"},
+{name:"百花園",url:"https://o-hyakkaen.com",area:"村上"}
+
 ];
 
 let shops=JSON.parse(localStorage.getItem("shops"))||defaultShops;
@@ -94,38 +120,41 @@ localStorage.setItem("shops",JSON.stringify(shops));
 function render(){
 
 const list=document.getElementById("list");
-
 list.innerHTML="";
 
-shops.forEach((shop,index)=>{
+const areas=["新潟駅","村上","その他"];
+
+areas.forEach(area=>{
+
+const areaTitle=document.createElement("h2");
+areaTitle.textContent="📍 "+area;
+list.appendChild(areaTitle);
+
+shops
+.filter(shop=>shop.area===area)
+.forEach((shop,index)=>{
 
 const card=document.createElement("div");
-
 card.className="card";
 
 card.innerHTML=`
 
 <div>
-
-<input type="checkbox">
-
+<input type="checkbox" style="transform:scale(1.8);">
 <span class="shop">${shop.name}</span>
-
 </div>
 
 <div class="links">
-
 <a href="${shop.url}" target="_blank">食べログ</a>
-
 <a href="https://maps.google.com/?q=${shop.name}" target="_blank">地図</a>
-
-<button onclick="deleteShop(${index})">削除</button>
-
+<button onclick="deleteShop(${shops.indexOf(shop)})">削除</button>
 </div>
 
 `;
 
 list.appendChild(card);
+
+});
 
 });
 
@@ -137,10 +166,11 @@ function addShop(){
 
 const name=document.getElementById("name").value;
 const url=document.getElementById("url").value;
+const area=document.getElementById("area").value;
 
 if(!name)return;
 
-shops.push({name,url});
+shops.push({name,url,area});
 
 render();
 
@@ -154,10 +184,19 @@ function deleteShop(i){
 if(confirm("削除する？")){
 
 shops.splice(i,1);
-
 render();
 
 }
+
+}
+
+function openMap(){
+
+let query=shops.map(s=>s.name).join(" OR ");
+
+let url="https://www.google.com/maps/search/"+encodeURIComponent(query);
+
+window.open(url);
 
 }
 
