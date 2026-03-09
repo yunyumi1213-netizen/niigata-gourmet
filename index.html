@@ -1,0 +1,164 @@
+新潟のお店
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>新潟グルメリスト</title>
+
+<style>
+
+body{
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+margin:0;
+background:#f4f4f4;
+}
+
+header{
+background:white;
+padding:16px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+position:sticky;
+top:0;
+}
+
+h1{
+margin:0;
+font-size:20px;
+}
+
+button{
+margin-top:8px;
+margin-right:8px;
+padding:10px;
+border:none;
+border-radius:8px;
+background:#007aff;
+color:white;
+font-size:14px;
+}
+
+.container{
+padding:14px;
+max-width:700px;
+margin:auto;
+}
+
+.card{
+background:white;
+border-radius:12px;
+padding:14px;
+margin-bottom:12px;
+box-shadow:0 2px 6px rgba(0,0,0,0.08);
+}
+
+.shop{
+font-size:17px;
+font-weight:600;
+}
+
+.links{
+margin-top:6px;
+}
+
+a{
+text-decoration:none;
+margin-right:12px;
+font-size:14px;
+}
+
+.tabelog{
+color:#d14;
+}
+
+.map{
+color:#007aff;
+}
+
+.check{
+float:right;
+transform:scale(1.3);
+}
+
+</style>
+
+<script>
+
+let shops = [
+{name:"喜ぐち（居酒屋）",url:"https://tabelog.com/niigata/A1501/A150101/15002367/"},
+{name:"さい三郎",url:"https://tabelog.com/niigata/A1501/A150101/15005829/"},
+{name:"鈴木鮮魚",url:"https://tabelog.com/niigata/A1501/A150101/15011022/"},
+{name:"千年鮭井筒屋（村上）",url:"https://tabelog.com/niigata/A1505/A150504/15017616/"},
+{name:"百花園（和菓子）",url:"https://o-hyakkaen.com"},
+{name:"さわ山（大福）",url:"https://tabelog.com/niigata/A1501/A150101/15001969/"},
+{name:"須坂屋そば 新潟駅前",url:"https://tabelog.com/niigata/A1501/A150101/15000031/"}
+];
+
+function render(){
+
+let list=document.getElementById("list");
+list.innerHTML="";
+
+shops.forEach(shop=>{
+
+let card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<input type="checkbox" class="check">
+<div class="shop">${shop.name}</div>
+<div class="links">
+<a class="tabelog" href="${shop.url}" target="_blank">食べログ</a>
+<a class="map" href="https://maps.google.com/?q=${shop.name}" target="_blank">地図</a>
+</div>
+`;
+
+list.appendChild(card);
+
+});
+
+}
+
+function addShop(){
+
+let name=prompt("店名");
+let url=prompt("URL（食べログなど）");
+
+if(!name)return;
+
+shops.push({name:name,url:url});
+render();
+
+}
+
+function openMap(){
+
+window.open("https://www.google.com/maps/search/?api=1&query=新潟 グルメ");
+
+}
+
+window.onload=render;
+
+</script>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>🍜 新潟グルメリスト</h1>
+
+<button onclick="openMap()">🗺 地図で探す</button>
+
+<button onclick="addShop()">➕ 店追加</button>
+
+</header>
+
+<div class="container" id="list"></div>
+
+</body>
+</html>
