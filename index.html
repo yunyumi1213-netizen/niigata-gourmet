@@ -10,62 +10,57 @@ body{
 font-family:sans-serif;
 max-width:700px;
 margin:10px auto;
-padding:0 8px;
-line-height:2;
-font-size:28px;
+padding:10px;
+font-size:26px;
+line-height:1.6;
 }
 
 h1{
+font-size:40px;
 border-bottom:2px solid #ddd;
 padding-bottom:10px;
-font-size:42px;
 }
 
 h2{
-font-size:32px;
 margin-top:30px;
 }
 
 .card{
 border:1px solid #ddd;
-border-radius:12px;
-padding:16px;
-margin:14px 0;
-display:flex;
-align-items:center;
-gap:12px;
+border-radius:10px;
+padding:12px;
+margin:12px 0;
 }
 
 .shop{
 font-weight:bold;
-font-size:32px;
-margin-left:6px;
-white-space:nowrap;
+font-size:30px;
+}
+
+.links{
+margin-top:6px;
 }
 
 .links a{
-margin-right:10px;
-text-decoration:none;
-color:#d14;
-font-size:26px;
+margin-right:12px;
+}
+
+button{
+font-size:22px;
+padding:6px 10px;
+margin-left:8px;
 }
 
 .add{
 margin-top:40px;
+border-top:1px solid #ddd;
 padding-top:20px;
-border-top:1px solid #eee;
 }
 
 input,select{
-padding:14px;
+font-size:22px;
+padding:6px;
 margin-right:6px;
-font-size:26px;
-}
-
-button{
-padding:12px 16px;
-font-size:26px;
-margin-top:10px;
 }
 
 </style>
@@ -74,8 +69,6 @@ margin-top:10px;
 <body>
 
 <h1>🍴新潟グルメリスト</h1>
-
-<button onclick="openMap()">🗺 全部の店をMAPで見る</button>
 
 <div id="list"></div>
 
@@ -98,58 +91,44 @@ margin-top:10px;
 
 <script>
 
-let defaultShops=[
+let shops=[
 
-{name:"喜ぐち",url:"https://tabelog.com/niigata/A1501/A150101/15002367/",area:"新潟駅"},
-{name:"さい三郎",url:"https://tabelog.com/niigata/A1501/A150101/15005829/",area:"新潟駅"},
-{name:"鈴木鮮魚",url:"https://tabelog.com/niigata/A1501/A150101/15011022/",area:"新潟駅"},
-{name:"須坂屋そば",url:"https://tabelog.com/niigata/A1501/A150101/15000031/",area:"新潟駅"},
-{name:"さわ山",url:"https://tabelog.com/niigata/A1501/A150101/15001969/",area:"新潟駅"},
-
-{name:"千年鮭井筒屋",url:"https://tabelog.com/niigata/A1505/A150504/15017616/",area:"村上"},
-{name:"百花園",url:"https://o-hyakkaen.com",area:"村上"}
+{name:"喜ぐち",area:"新潟駅",url:"https://tabelog.com/niigata/A1501/A150101/15002367/"},
+{name:"さい三郎",area:"新潟駅",url:"https://tabelog.com/niigata/A1501/A150101/15005829/"},
+{name:"鈴木鮮魚",area:"新潟駅",url:"https://tabelog.com/niigata/A1501/A150101/15011022/"},
+{name:"須坂屋そば",area:"新潟駅",url:"https://tabelog.com/niigata/A1501/A150101/15000031/"},
+{name:"さわ山",area:"新潟駅",url:"https://tabelog.com/niigata/A1501/A150101/15001969/"},
+{name:"千年鮭井筒屋",area:"村上",url:"https://tabelog.com/niigata/A1505/A150504/15017616/"},
+{name:"百花園",area:"村上",url:"https://o-hyakkaen.com"}
 
 ];
-
-let shops=JSON.parse(localStorage.getItem("shops"))||defaultShops;
-
-function save(){
-localStorage.setItem("shops",JSON.stringify(shops));
-}
 
 function render(){
 
 const list=document.getElementById("list");
 list.innerHTML="";
 
-const areas=["新潟駅","村上","その他"];
+let areas=["新潟駅","村上","その他"];
 
 areas.forEach(area=>{
 
-const areaTitle=document.createElement("h2");
-areaTitle.textContent="📍 "+area;
-list.appendChild(areaTitle);
+let title=document.createElement("h2");
+title.textContent="📍"+area;
+list.appendChild(title);
 
-shops
-.filter(shop=>shop.area===area)
-.forEach((shop,index)=>{
+shops.filter(s=>s.area===area).forEach(shop=>{
 
-const card=document.createElement("div");
+let card=document.createElement("div");
 card.className="card";
 
 card.innerHTML=`
-
-<div>
-<input type="checkbox" style="transform:scale(1.8);">
-<span class="shop">${shop.name}</span>
-</div>
+<div class="shop">${shop.name}</div>
 
 <div class="links">
 <a href="${shop.url}" target="_blank">食べログ</a>
 <a href="https://maps.google.com/?q=${shop.name}" target="_blank">地図</a>
-<button onclick="deleteShop(${shops.indexOf(shop)})">削除</button>
+<button onclick="deleteShop('${shop.name}')">削除</button>
 </div>
-
 `;
 
 list.appendChild(card);
@@ -158,49 +137,42 @@ list.appendChild(card);
 
 });
 
-save();
-
 }
 
 function addShop(){
 
-const name=document.getElementById("name").value;
-const url=document.getElementById("url").value;
-const area=document.getElementById("area").value;
+let name=document.getElementById("name").value;
+let url=document.getElementById("url").value;
+let area=document.getElementById("area").value;
 
-if(!name)return;
+if(!name) return;
 
-shops.push({name,url,area});
-
-render();
+shops.push({
+name:name,
+url:url,
+area:area
+});
 
 document.getElementById("name").value="";
 document.getElementById("url").value="";
 
+render();
+
 }
 
-function deleteShop(i){
+function deleteShop(name){
 
 if(confirm("削除する？")){
 
-shops.splice(i,1);
+shops=shops.filter(s=>s.name!==name);
+
 render();
 
 }
 
 }
 
-function openMap(){
-
-let query=shops.map(s=>s.name).join(" OR ");
-
-let url="https://www.google.com/maps/search/"+encodeURIComponent(query);
-
-window.open(url);
-
-}
-
-window.onload=render;
+render();
 
 </script>
 
